@@ -60,3 +60,80 @@ public final class InterfazSwing {
         "envía un correo a mamá",
         "cómo hago pasta carbonara",
     };
+private InterfazSwing() {}
+
+    public static void abrir(Clasificador modelo) {
+        SwingUtilities.invokeLater(() -> construir(modelo));
+    }
+
+    // ── Construcción de la ventana ────────────────────────────────────────
+    private static void construir(Clasificador modelo) {
+        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
+        catch (Exception ignored) {}
+
+        JFrame ventana = new JFrame("Lunae · Clasificador de intenciones");
+        ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        ventana.setMinimumSize(new Dimension(700, 540));
+        ventana.setSize(800, 660);
+        ventana.setLocationRelativeTo(null);
+
+        // ── Panel de fondo con imagen ──
+        PanelFondo fondo = new PanelFondo();
+        fondo.setLayout(new BorderLayout());
+
+        // ── Panel central: resultados con scroll ──
+        PanelResultados panelResultados = new PanelResultados();
+        JScrollPane scroll = new JScrollPane(panelResultados);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBackground(new Color(0, 0, 0, 0));
+        scroll.getViewport().setBackground(new Color(0, 0, 0, 0));
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        // ── Panel inferior: sugerencias + barra de búsqueda ──
+        JPanel panelInferior = new JPanel();
+        panelInferior.setLayout(new BoxLayout(panelInferior, BoxLayout.Y_AXIS));
+        panelInferior.setOpaque(false);
+        panelInferior.setBorder(new EmptyBorder(0, 40, 28, 40));
+
+        // Sugerencias
+        JPanel panelSug = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
+        panelSug.setOpaque(false);
+        panelSug.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Campo de texto
+        JTextField campo = new JTextField();
+        campo.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        campo.setForeground(TEXTO_OSCURO);
+        campo.setBorder(new EmptyBorder(0, 8, 0, 8));
+        campo.setBackground(BLANCO);
+
+        JButton btnBuscar = new BotonGradiente("Clasificar", AZUL_1, AZUL_2);
+
+        PanelRedondeado panelCampo = new PanelRedondeado(16, BLANCO, BORDE_CAMPO);
+        panelCampo.setLayout(new BorderLayout(6, 0));
+        panelCampo.setBorder(new EmptyBorder(6, 14, 6, 10));
+        panelCampo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
+        panelCampo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panelCampo.add(campo, BorderLayout.CENTER);
+        panelCampo.add(btnBuscar, BorderLayout.EAST);
+
+        campo.addFocusListener(new FocusAdapter() {
+            public void focusGained(FocusEvent e) { panelCampo.setBorderColor(BORDE_FOCUS); panelCampo.repaint(); }
+            public void focusLost(FocusEvent e)   { panelCampo.setBorderColor(BORDE_CAMPO); panelCampo.repaint(); }
+        });
+
+        for (String sug : SUGERENCIAS) {
+            JButton b = new BotonSugerencia(sug);
+            b.addActionListener(e -> {
+                campo.setText(sug);
+                campo.requestFocusInWindow();
+            });
+            panelSug.add(b);
+        }
+
+        panelInferior.add(panelSug);
+        panelInferior.add(Box.createVerticalStrut(8));
+        panelInferior.add(panelCampo);
