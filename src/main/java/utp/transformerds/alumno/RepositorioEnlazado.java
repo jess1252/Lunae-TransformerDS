@@ -110,3 +110,23 @@ public final class RepositorioEnlazado implements Estructuras.Repositorio {
         }
         return false; // No se encontró el ID
     }
+/**
+     * Retorna la cantidad de muestras almacenadas actualmente.
+     */
+    public int cantidad() {
+        return tamaño;
+    }
+
+    /**
+     * Devuelve un arreglo nuevo con todas las muestras en orden de inserción.
+     * Es una COPIA: modificar el arreglo no afecta la lista interna.
+     */
+    public Muestra[] recorrer() {
+        Muestra[] resultado = new Muestra[tamaño];
+        int i = 0;
+        for (Nodo n = cabeza; n != null; n = n.siguiente) {
+            resultado[i++] = n.muestra;
+        }
+        return resultado;
+    }
+}
