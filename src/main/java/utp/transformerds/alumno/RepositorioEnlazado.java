@@ -83,3 +83,30 @@ public final class RepositorioEnlazado implements Estructuras.Repositorio {
         }
         return null;
     }
+    /**
+     * Elimina la muestra con el ID dado.
+     * Maneja 3 casos: eliminar cabeza, eliminar cola, eliminar nodo del medio.
+     * Retorna true si se eliminó, false si el ID no existía.
+     */
+    public boolean eliminar(String id) {
+        Nodo anterior = null;
+        for (Nodo n = cabeza; n != null; n = n.siguiente) {
+            if (n.muestra.id().equals(id)) {
+                if (anterior == null) {
+                    // Caso 1: el nodo a eliminar es la cabeza
+                    cabeza = n.siguiente;
+                } else {
+                    // Caso 2 y 3: saltamos el nodo enlazando anterior con siguiente
+                    anterior.siguiente = n.siguiente;
+                }
+                if (n.siguiente == null) {
+                    // El nodo eliminado era la cola: actualizamos cola
+                    cola = anterior;
+                }
+                tamaño--;
+                return true;
+            }
+            anterior = n;
+        }
+        return false; // No se encontró el ID
+    }
