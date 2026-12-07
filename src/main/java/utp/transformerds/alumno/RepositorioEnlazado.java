@@ -1,0 +1,73 @@
+package utp.transformerds.alumno;
+
+import utp.transformerds.data.Muestra;
+import utp.transformerds.ds.Estructuras;
+
+/**
+ * REPOSITORIO CON LISTA ENLAZADA SIMPLE
+ * ======================================
+ * Almacena muestras de entrenamiento en una lista enlazada donde cada nodo
+ * apunta al siguiente. Se mantiene el orden en que se insertaron los datos.
+ *
+ * Estructura en memoria:
+ *   cabeza -> [Nodo A] -> [Nodo B] -> [Nodo C] -> null
+ *                                        ^
+ *                                       cola
+ *
+ * Operaciones y su complejidad:
+ *   - insertar : O(n) por la verificación de duplicados
+ *   - buscar   : O(n) recorre nodo a nodo hasta encontrar el ID
+ *   - eliminar : O(n) igual, recorre hasta encontrarlo
+ *   - recorrer : O(n) copia todos los nodos a un arreglo
+ *   - cantidad : O(1) usa un contador interno
+ */
+public final class RepositorioEnlazado implements Estructuras.Repositorio {
+
+    // ── Nodo interno ──────────────────────────────────────────────────────
+    // Cada nodo guarda una muestra y una referencia al siguiente nodo.
+    // Es privado y estático: solo existe para uso interno de esta clase.
+    private static final class Nodo {
+        Muestra muestra;   // dato almacenado en este nodo
+        Nodo siguiente;    // enlace al próximo nodo (null si es el último)
+
+        Nodo(Muestra muestra) {
+            this.muestra = muestra;
+        }
+    }
+
+    // Referencia al primer nodo de la lista (null si está vacía)
+    private Nodo cabeza;
+
+    // Referencia al último nodo (permite insertar al final en O(1))
+    private Nodo cola;
+
+    // Cantidad de elementos actualmente en la lista
+    private int tamaño;
+
+    /**
+     * Inserta una muestra al final de la lista.
+     * Rechaza la inserción si ya existe una muestra con el mismo ID.
+     * Retorna true si se insertó, false si el ID ya existía.
+     */
+    public boolean insertar(Muestra muestra) {
+        // Recorremos toda la lista buscando un ID igual al nuevo
+        for (Nodo n = cabeza; n != null; n = n.siguiente) {
+            if (n.muestra.id().equals(muestra.id())) {
+                return false; // ID duplicado: no se inserta
+            }
+        }
+
+        Nodo nuevo = new Nodo(muestra);
+
+        if (cola == null) {
+            // Lista vacía: el nuevo nodo es cabeza Y cola a la vez
+            cabeza = nuevo;
+            cola = nuevo;
+        } else {
+            // Lista con elementos: enlazamos al final y movemos cola
+            cola.siguiente = nuevo;
+            cola = nuevo;
+        }
+        tamaño++;
+        return true;
+    }
