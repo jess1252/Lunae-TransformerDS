@@ -60,7 +60,8 @@ public final class InterfazSwing {
         "envía un correo a mamá",
         "cómo hago pasta carbonara",
     };
-private InterfazSwing() {}
+
+    private InterfazSwing() {}
 
     public static void abrir(Clasificador modelo) {
         SwingUtilities.invokeLater(() -> construir(modelo));
@@ -137,7 +138,8 @@ private InterfazSwing() {}
         panelInferior.add(panelSug);
         panelInferior.add(Box.createVerticalStrut(8));
         panelInferior.add(panelCampo);
-// ── Acción clasificar ──
+
+        // ── Acción clasificar ──
         Runnable accionClasificar = () -> {
             String texto = campo.getText().trim();
             if (texto.isEmpty()) { campo.requestFocusInWindow(); return; }
@@ -211,7 +213,7 @@ private InterfazSwing() {}
         }
     }
 
-// ══════════════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════════════
     // Panel de resultados
     // ══════════════════════════════════════════════════════════════════════
     private static final class PanelResultados extends JPanel {
@@ -308,7 +310,7 @@ private InterfazSwing() {}
             revalidate();
             repaint();
 
-// Animar barras con un pequeño retardo para que se vea la animación
+            // Animar barras con un pequeño retardo para que se vea la animación
             Timer timer = new Timer(60, null);
             timer.addActionListener(e -> {
                 for (Component c : getComponents()) {
@@ -538,8 +540,3 @@ private InterfazSwing() {}
         }
     }
 }
-
-
-
-
-        
