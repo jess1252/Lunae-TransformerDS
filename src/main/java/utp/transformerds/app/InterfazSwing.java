@@ -211,3 +211,103 @@ private InterfazSwing() {}
         }
     }
 
+// ══════════════════════════════════════════════════════════════════════
+    // Panel de resultados
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class PanelResultados extends JPanel {
+        // Morado medio blanco: RGB(230, 220, 255) con transparencia
+        private static final Color FONDO_RESULTADO = new Color(230, 220, 255, 200);
+
+        PanelResultados() {
+            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            setOpaque(false);
+            setBorder(new EmptyBorder(16, 32, 16, 32));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(FONDO_RESULTADO);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        void mostrar(Resultado resultado, String textoOriginal) {
+            removeAll();
+
+            String[] clases = resultado.clases();
+            double[] probs  = resultado.probabilidades();
+
+            // Ordenar de mayor a menor probabilidad
+            Integer[] orden = IntStream.range(0, probs.length).boxed().toArray(Integer[]::new);
+            Arrays.sort(orden, (a, b) -> Double.compare(probs[b], probs[a]));
+
+            String claseTop = clases[orden[0]];
+            double probTop  = probs[orden[0]];
+
+            // ── Cabecera del resultado ──
+            JPanel cabRes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            cabRes.setBackground(FONDO);
+            cabRes.setAlignmentX(LEFT_ALIGNMENT);
+            cabRes.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+
+            JLabel lblEmoji = new JLabel(emoji(claseTop));
+            lblEmoji.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 28));
+
+            JLabel lblClase = new JLabel(claseTop);
+            lblClase.setFont(new Font("Segoe UI", Font.BOLD, 20));
+            lblClase.setForeground(TEXTO_OSCURO);
+
+            JLabel lblBadge = new BadgeLabel(String.format("%.1f%%", probTop * 100));
+
+            cabRes.add(lblEmoji);
+            cabRes.add(lblClase);
+            cabRes.add(lblBadge);
+
+            JLabel lblDesc = new JLabel(desc(claseTop));
+            lblDesc.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            lblDesc.setForeground(TEXTO_GRIS);
+            lblDesc.setAlignmentX(LEFT_ALIGNMENT);
+            lblDesc.setBorder(new EmptyBorder(2, 4, 14, 0));
+
+            add(cabRes);
+            add(lblDesc);
+
+            // ── Barras por clase ──
+            for (int i = 0; i < orden.length; i++) {
+                int idx = orden[i];
+                FilaBarra fila = new FilaBarra(clases[idx], probs[idx], i == 0);
+                fila.setAlignmentX(LEFT_ALIGNMENT);
+                add(fila);
+                add(Box.createVerticalStrut(6));
+            }
+
+            // ── Texto analizado ──
+            JPanel cajaTxt = new PanelRedondeado(10, new Color(0xF8FAFC), BORDE_CAMPO);
+            cajaTxt.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 8));
+            cajaTxt.setAlignmentX(LEFT_ALIGNMENT);
+            cajaTxt.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            cajaTxt.setBorder(new EmptyBorder(0, 10, 0, 10));
+
+            JLabel lblTxtPre = new JLabel("Texto analizado: ");
+            lblTxtPre.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            lblTxtPre.setForeground(TEXTO_GRIS);
+
+            JLabel lblTxt = new JLabel("\"" + textoOriginal + "\"");
+            lblTxt.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+            lblTxt.setForeground(TEXTO_OSCURO);
+
+            cajaTxt.add(lblTxtPre);
+            cajaTxt.add(lblTxt);
+
+            add(Box.createVerticalStrut(14));
+            add(cajaTxt);
+
+            revalidate();
+            repaint();
+
+
+
+        
