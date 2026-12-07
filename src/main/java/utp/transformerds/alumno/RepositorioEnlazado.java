@@ -71,3 +71,15 @@ public final class RepositorioEnlazado implements Estructuras.Repositorio {
         tamaño++;
         return true;
     }
+/**
+     * Busca una muestra por su ID recorriendo la lista de inicio a fin.
+     * Retorna la muestra si la encuentra, o null si no existe.
+     */
+    public Muestra buscar(String id) {
+        for (Nodo n = cabeza; n != null; n = n.siguiente) {
+            if (n.muestra.id().equals(id)) {
+                return n.muestra;
+            }
+        }
+        return null;
+    }
