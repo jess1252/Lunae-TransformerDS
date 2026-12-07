@@ -137,3 +137,77 @@ private InterfazSwing() {}
         panelInferior.add(panelSug);
         panelInferior.add(Box.createVerticalStrut(8));
         panelInferior.add(panelCampo);
+// ── Acción clasificar ──
+        Runnable accionClasificar = () -> {
+            String texto = campo.getText().trim();
+            if (texto.isEmpty()) { campo.requestFocusInWindow(); return; }
+            btnBuscar.setEnabled(false);
+            btnBuscar.setText("...");
+            SwingWorker<Resultado, Void> worker = new SwingWorker<>() {
+                protected Resultado doInBackground() {
+                    return ServicioInferencia.predecir(modelo, new Solicitud(System.currentTimeMillis(), texto));
+                }
+                protected void done() {
+                    try {
+                        panelResultados.mostrar(get(), texto);
+                        scroll.getVerticalScrollBar().setValue(0);
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(ventana,
+                                "Error al clasificar: " + ex.getMessage(),
+                                "Error", JOptionPane.ERROR_MESSAGE);
+                    } finally {
+                        btnBuscar.setEnabled(true);
+                        btnBuscar.setText("Clasificar");
+                    }
+                }
+            };
+            worker.execute();
+        };
+
+        btnBuscar.addActionListener(e -> accionClasificar.run());
+        campo.addActionListener(e -> accionClasificar.run());
+
+        fondo.add(scroll,        BorderLayout.CENTER);
+        fondo.add(panelInferior, BorderLayout.SOUTH);
+
+        ventana.setContentPane(fondo);
+        ventana.setVisible(true);
+        campo.requestFocusInWindow();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Panel con imagen de fondo escalada — carga assets/fondo.png/jpg/jpeg
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class PanelFondo extends JPanel {
+        private Image imagen = null;
+
+        PanelFondo() {
+            setBackground(FONDO);
+            for (String ext : new String[]{"png", "jpg", "jpeg"}) {
+                java.io.File f = new java.io.File("assets/fondo." + ext);
+                if (f.exists()) {
+                    imagen = new ImageIcon(f.getAbsolutePath()).getImage();
+                    break;
+                }
+            }
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (imagen != null) {
+                int pw = getWidth(), ph = getHeight();
+                int iw = imagen.getWidth(null), ih = imagen.getHeight(null);
+                if (iw > 0 && ih > 0) {
+                    double escala = Math.max((double) pw / iw, (double) ph / ih);
+                    int nw = (int) (iw * escala), nh = (int) (ih * escala);
+                    int ox = (pw - nw) / 2, oy = (ph - nh) / 2;
+                    g.drawImage(imagen, ox, oy, nw, nh, this);
+                    // Capa blanca semitransparente para que el texto se lea bien
+                    g.setColor(new Color(255, 255, 255, 90));
+                    g.fillRect(0, 0, pw, ph);
+                }
+            }
+        }
+    }
+
