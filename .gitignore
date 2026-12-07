@@ -1,0 +1,6 @@
+target/
+resultados/*
+!resultados/modelo.tds
+*.jar
+.idea/
+*.iml

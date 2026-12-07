@@ -1,0 +1,6 @@
+# Conservar los saltos de linea del dataset
+data/massive-es/*.csv text eol=lf
+data/massive-es/pretrain.txt text eol=lf
+
+# Proteger los modelos binarios
+*.tds binary

@@ -1,0 +1,8 @@
+[OK] repo
+[OK] cola
+[OK] pila
+[OK] abb
+[OK] avl
+[OK] arreglo
+[OK] matriz
+Estructuras aprobadas: 7/7

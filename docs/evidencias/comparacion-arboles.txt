@@ -1,0 +1,24 @@
+COMPARACION ABB VS AVL
+==============================
+
+Cantidad: 10
+Altura ABB: 10
+Altura AVL: 4
+Reduccion de altura: 60.00%
+[OK] Recorridos identicos
+[OK] Busqueda correcta
+
+Cantidad: 100
+Altura ABB: 100
+Altura AVL: 7
+Reduccion de altura: 93.00%
+[OK] Recorridos identicos
+[OK] Busqueda correcta
+
+Cantidad: 1000
+Altura ABB: 1000
+Altura AVL: 10
+Reduccion de altura: 99.00%
+[OK] Recorridos identicos
+[OK] Busqueda correcta
+Comparacion completada

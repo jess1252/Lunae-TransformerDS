@@ -1,0 +1,12 @@
+[OK] Rotacion LL
+[OK] Rotacion RR
+[OK] Rotacion LR
+[OK] Rotacion RL
+[OK] Estado inicial vacio
+[OK] Rechazar claves duplicadas
+[OK] Buscar claves existentes e inexistentes
+[OK] Eliminar nodo y conservar orden y altura
+[OK] Eliminar nodo con dos hijos
+[OK] Eliminar clave inexistente
+[OK] Recuperar estado vacio
+Pruebas adicionales AVL aprobadas

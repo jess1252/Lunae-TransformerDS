@@ -1,0 +1,3 @@
+[OK] Gradientes y checkpoint del clasificador simple
+[OK] Gradientes y checkpoint del clasificador multi
+[OK] Gradientes MLM con embeddings compartidos

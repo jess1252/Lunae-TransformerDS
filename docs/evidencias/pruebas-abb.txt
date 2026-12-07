@@ -1,0 +1,9 @@
+[OK] Eliminar en arbol vacio
+[OK] Insertar raiz
+[OK] Eliminar raiz unica
+[OK] Recuperar estado vacio
+[OK] Eliminar raiz con hijo izquierdo
+[OK] Eliminar raiz con hijo derecho
+[OK] Eliminar raiz conservando descendientes
+[OK] Eliminar todos los nodos
+Pruebas adicionales ABB aprobadas

@@ -1,0 +1,3 @@
+Estructuras: implementaciones del equipo.
+TEST | 280 casos | exactitud 91.79% | macro-F1 0.9167 | pérdida 0.3173
+Evaluación: C:\Users\jesus\OneDrive\Documents\IA FINAL (1)\TransformerDS_Java\resultados
