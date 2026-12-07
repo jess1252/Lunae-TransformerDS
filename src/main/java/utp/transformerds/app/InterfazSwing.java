@@ -308,6 +308,238 @@ private InterfazSwing() {}
             revalidate();
             repaint();
 
+// Animar barras con un pequeño retardo para que se vea la animación
+            Timer timer = new Timer(60, null);
+            timer.addActionListener(e -> {
+                for (Component c : getComponents()) {
+                    if (c instanceof FilaBarra fb) fb.animar();
+                }
+                timer.stop();
+            });
+            timer.setRepeats(false);
+            timer.start();
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Fila con barra de probabilidad animada
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class FilaBarra extends JPanel {
+        private final double probFinal;
+        private double probActual = 0;
+        private final boolean esTop;
+        private Timer animTimer;
+
+        FilaBarra(String nombreClase, double prob, boolean esTop) {
+            this.probFinal = prob;
+            this.esTop = esTop;
+            setLayout(new GridBagLayout());
+            setBackground(FONDO);
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.insets = new Insets(0, 2, 0, 2);
+
+            // Nombre clase
+            JLabel lblNombre = new JLabel(nombreClase);
+            lblNombre.setFont(new Font("Cascadia Code", esTop ? Font.BOLD : Font.PLAIN, 12));
+            lblNombre.setForeground(esTop ? TEXTO_OSCURO : TEXTO_GRIS);
+            lblNombre.setPreferredSize(new Dimension(170, 20));
+            gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+            add(lblNombre, gbc);
+
+            // Barra
+            BarraProgreso barra = new BarraProgreso(esTop);
+            barra.setPreferredSize(new Dimension(300, 10));
+            gbc.gridx = 1; gbc.weightx = 1; gbc.fill = GridBagConstraints.HORIZONTAL;
+            add(barra, gbc);
+
+            // Porcentaje
+            JLabel lblPct = new JLabel(String.format("%.1f%%", prob * 100));
+            lblPct.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            lblPct.setForeground(TEXTO_OSCURO);
+            lblPct.setPreferredSize(new Dimension(50, 20));
+            lblPct.setHorizontalAlignment(SwingConstants.RIGHT);
+            gbc.gridx = 2; gbc.weightx = 0; gbc.fill = GridBagConstraints.NONE;
+            add(lblPct, gbc);
+
+            // Guardamos referencia a la barra para animar
+            putClientProperty("barra", barra);
+        }
+
+        void animar() {
+            BarraProgreso barra = (BarraProgreso) getClientProperty("barra");
+            if (barra == null) return;
+            if (animTimer != null) animTimer.stop();
+            animTimer = new Timer(16, null);
+            animTimer.addActionListener(e -> {
+                probActual += (probFinal - probActual) * 0.18;
+                barra.setValor(probActual);
+                if (Math.abs(probFinal - probActual) < 0.001) {
+                    barra.setValor(probFinal);
+                    animTimer.stop();
+                }
+            });
+            animTimer.start();
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Barra de progreso pintada a mano con gradiente
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class BarraProgreso extends JPanel {
+        private double valor = 0;
+        private final boolean esTop;
+
+        BarraProgreso(boolean esTop) {
+            this.esTop = esTop;
+            setBackground(BARRA_BG);
+            setOpaque(false);
+        }
+
+        void setValor(double v) { this.valor = v; repaint(); }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight(), r = h / 2;
+            // Fondo
+            g2.setColor(BARRA_BG);
+            g2.fill(new RoundRectangle2D.Float(0, 0, w, h, r, r));
+            // Relleno con gradiente
+            int relleno = (int) (w * valor);
+            if (relleno > 0) {
+                Color c1 = esTop ? AZUL_1 : new Color(0x93C5FD);
+                Color c2 = esTop ? AZUL_2 : new Color(0xC7D2FE);
+                g2.setPaint(new GradientPaint(0, 0, c1, relleno, 0, c2));
+                g2.fill(new RoundRectangle2D.Float(0, 0, relleno, h, r, r));
+            }
+            g2.dispose();
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Panel con bordes redondeados y borde pintado
+    // ══════════════════════════════════════════════════════════════════════
+    static final class PanelRedondeado extends JPanel {
+        private final int radio;
+        private Color colorBorde;
+
+        PanelRedondeado(int radio, Color fondo, Color borde) {
+            this.radio = radio;
+            this.colorBorde = borde;
+            setBackground(fondo);
+            setOpaque(false);
+        }
+
+        void setBorderColor(Color c) { this.colorBorde = c; }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getBackground());
+            g2.fill(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, radio, radio));
+            g2.setColor(colorBorde);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.draw(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, radio, radio));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Botón con gradiente azul redondeado
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class BotonGradiente extends JButton {
+        private final Color c1, c2;
+
+        BotonGradiente(String texto, Color c1, Color c2) {
+            super(texto);
+            this.c1 = c1; this.c2 = c2;
+            setFont(new Font("Segoe UI", Font.BOLD, 13));
+            setForeground(Color.WHITE);
+            setFocusPainted(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(8, 20, 8, 20));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            Color ca = isEnabled() ? c1 : c1.darker();
+            Color cb = isEnabled() ? c2 : c2.darker();
+            if (getModel().isPressed()) { ca = ca.darker(); cb = cb.darker(); }
+            g2.setPaint(new GradientPaint(0, 0, ca, w, 0, cb));
+            g2.fill(new RoundRectangle2D.Float(0, 0, w, h, h, h));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Botón sugerencia (píldora gris claro)
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class BotonSugerencia extends JButton {
+        BotonSugerencia(String texto) {
+            super(texto);
+            setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            setForeground(TEXTO_GRIS);
+            setBackground(BLANCO);
+            setFocusPainted(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(5, 13, 5, 13));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            Color fondo = getModel().isRollover() ? BADGE_BG : BLANCO;
+            Color borde = getModel().isRollover() ? AZUL_1    : BORDE_CAMPO;
+            g2.setColor(fondo);
+            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), getHeight(), getHeight()));
+            g2.setColor(borde);
+            g2.setStroke(new BasicStroke(1.2f));
+            g2.draw(new RoundRectangle2D.Float(0.6f, 0.6f, getWidth() - 1.2f, getHeight() - 1.2f, getHeight(), getHeight()));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // Badge de porcentaje (píldora morada)
+    // ══════════════════════════════════════════════════════════════════════
+    private static final class BadgeLabel extends JLabel {
+        BadgeLabel(String texto) {
+            super(texto);
+            setFont(new Font("Segoe UI", Font.BOLD, 11));
+            setForeground(BADGE_TEXTO);
+            setBackground(BADGE_BG);
+            setOpaque(false);
+            setBorder(new EmptyBorder(3, 10, 3, 10));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(BADGE_BG);
+            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), getHeight(), getHeight()));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+}
+
+
 
 
         
