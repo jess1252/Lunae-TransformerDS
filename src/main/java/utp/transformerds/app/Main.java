@@ -203,3 +203,162 @@ private static void entrenar(Opciones o) throws IOException {
                 System.out.println();
                 continue;
             }
+// ── Comandos de control ───────────────────────────────────────
+            String[] partes = texto.split("\\s+", 2);
+            String cmd   = partes[0].toLowerCase();
+            String valor = partes.length == 2 ? partes[1] : "";
+
+            try {
+                switch (cmd) {
+
+                    case "ayuda" -> {
+                        System.out.println();
+                        System.out.println("  ┌─────────────────────────────────────────────────────┐");
+                        System.out.println("  │  MODO RÁPIDO                                        │");
+                        System.out.println("  │  Escribe cualquier frase y la clasifico al instante │");
+                        System.out.println("  │  Ejemplo: pon una alarma mañana a las 7             │");
+                        System.out.println("  ├─────────────────────────────────────────────────────┤");
+                        System.out.println("  │  COMANDOS AVANZADOS                                 │");
+                        System.out.println("  │  agregar FRASE   → encola la frase sin procesar     │");
+                        System.out.println("  │  procesar        → clasifica la primera en la cola  │");
+                        System.out.println("  │  frente          → muestra qué hay primero en cola  │");
+                        System.out.println("  │  ultimo          → último resultado clasificado      │");
+                        System.out.println("  │  desapilar       → saca el último del historial      │");
+                        System.out.println("  │  buscar ID       → busca un resultado por número    │");
+                        System.out.println("  │  eliminar ID     → borra un resultado por número    │");
+                        System.out.println("  │  orden           → lista todos los resultados       │");
+                        System.out.println("  │  estado          → muestra cola, pila e índices     │");
+                        System.out.println("  │  salir / adios   → cierra la consola                │");
+                        System.out.println("  └─────────────────────────────────────────────────────┘");
+                        System.out.println();
+                        System.out.println("  Clases que reconozco:");
+                        System.out.println("    alarm_set       → poner alarmas");
+                        System.out.println("    calendar_set    → agendar eventos o recordatorios");
+                        System.out.println("    cooking_recipe  → recetas de cocina");
+                        System.out.println("    email_sendemail → enviar correos");
+                        System.out.println("    play_music      → reproducir música");
+                        System.out.println("    weather_query   → consultar el clima");
+                        System.out.println();
+                    }
+
+                    case "agregar" -> {
+                        if (valor.isEmpty()) {
+                            System.out.println("  IA > ¿Qué frase quieres encolar? Escribe: agregar TU FRASE");
+                        } else {
+                            long id = servicio.encolar(valor);
+                            System.out.println("  IA > Encolada con ID #" + id + ". Escribe 'procesar' cuando quieras.");
+                        }
+                        System.out.println();
+                    }
+
+                    case "procesar" -> {
+                        var resultado = servicio.procesar();
+                        if (resultado == null) {
+                            System.out.println("  IA > La cola está vacía. Usa 'agregar FRASE' primero.");
+                        } else {
+                            System.out.println("  IA > Resultado:");
+                            imprimirResultado(resultado);
+                        }
+                        System.out.println();
+                    }
+
+                    case "frente" -> {
+                        var solicitud = servicio.frente();
+                        if (solicitud == null) {
+                            System.out.println("  IA > La cola está vacía.");
+                        } else {
+                            System.out.println("  IA > Primera en cola → #" + solicitud.id()
+                                    + ": \"" + solicitud.texto() + "\"");
+                        }
+                        System.out.println();
+                    }
+
+                    case "ultimo" -> {
+                        var resultado = servicio.ultimo();
+                        if (resultado == null) {
+                            System.out.println("  IA > No hay resultados en el historial todavía.");
+                        } else {
+                            System.out.println("  IA > Último resultado clasificado:");
+                            imprimirResultado(resultado);
+                        }
+                        System.out.println();
+                    }
+
+                    case "desapilar" -> {
+                        var resultado = servicio.desapilar();
+                        if (resultado == null) {
+                            System.out.println("  IA > El historial está vacío.");
+                        } else {
+                            System.out.println("  IA > Saqué del historial:");
+                            imprimirResultado(resultado);
+                        }
+                        System.out.println();
+                    }
+
+                    case "buscar" -> {
+                        if (valor.isEmpty()) {
+                            System.out.println("  IA > Indica el ID. Ejemplo: buscar 2");
+                        } else {
+                            var resultado = servicio.buscar(Long.parseLong(valor));
+                            if (resultado == null) {
+                                System.out.println("  IA > No encontré ningún resultado con ID #" + valor);
+                            } else {
+                                System.out.println("  IA > Encontrado:");
+                                imprimirResultado(resultado);
+                            }
+                        }
+                        System.out.println();
+                    }
+
+                    case "eliminar" -> {
+                        if (valor.isEmpty()) {
+                            System.out.println("  IA > Indica el ID. Ejemplo: eliminar 2");
+                        } else {
+                            boolean ok = servicio.eliminar(Long.parseLong(valor));
+                            System.out.println(ok
+                                ? "  IA > Resultado #" + valor + " eliminado de los índices ABB y AVL."
+                                : "  IA > No existe ningún resultado con ID #" + valor);
+                        }
+                        System.out.println();
+                    }
+
+                    case "orden" -> {
+                        var todos = servicio.enOrden();
+                        if (todos.length == 0) {
+                            System.out.println("  IA > Todavía no hay resultados clasificados.");
+                        } else {
+                            System.out.println("  IA > Todos los resultados (orden por ID):");
+                            for (var r : todos) imprimirResultado(r);
+                        }
+                        System.out.println();
+                    }
+
+                    case "estado" -> {
+                        System.out.println("  IA > " + servicio.estado());
+                        System.out.println();
+                    }
+
+                    case "salir", "exit", "quit" -> {
+                        System.out.println("  IA > ¡Hasta luego!");
+                        System.out.println();
+                        return;
+                    }
+
+                    default -> {
+                        // Cualquier texto que no sea un comando → clasificar directamente
+                        long id = servicio.encolar(texto);
+                        var resultado = servicio.procesar();
+                        System.out.println("  IA > Entendido. Aquí está mi análisis:");
+                        imprimirResultado(resultado);
+                        System.out.println();
+                    }
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("  IA > Ese ID no es un número válido.");
+                System.out.println();
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                System.out.println("  IA > Ocurrió un error: " + e.getMessage());
+                System.out.println();
+            }
+        }
+    }
