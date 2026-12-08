@@ -139,3 +139,67 @@ private static void entrenar(Opciones o) throws IOException {
         System.out.println("Estado final | " + servicio.estado());
     }
 
+
+    // ── Saludos y expresiones que la consola reconoce directamente ───────
+    private static final String[] SALUDOS = {
+        "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
+        "buenas noches", "hey", "hi", "ola", "saludos", "que tal", "qué tal"
+    };
+    private static final String[] DESPEDIDAS = {
+        "adios", "adiós", "chau", "chao", "bye", "hasta luego",
+        "nos vemos", "hasta pronto", "ciao"
+    };
+    private static final String[] AGRADECIMIENTOS = {
+        "gracias", "thanks", "muchas gracias", "genial", "perfecto",
+        "excelente", "bien", "ok", "okey", "cool", "chevere", "chévere"
+    };
+
+    private static boolean coincide(String texto, String[] lista) {
+        String limpio = texto.strip().toLowerCase();
+        for (String s : lista) {
+            if (limpio.equals(s)) return true;
+        }
+        return false;
+    }
+
+    private static void consola(ServicioInferencia servicio) throws IOException {
+        var lector = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+
+        // Mensaje de bienvenida
+        System.out.println();
+        System.out.println("╔══════════════════════════════════════════════════════╗");
+        System.out.println("║         IA de Clasificacion de Intenciones           ║");
+        System.out.println("║              Escribe 'ayuda' para comenzar           ║");
+        System.out.println("╚══════════════════════════════════════════════════════╝");
+        System.out.println();
+        System.out.println("  Puedes escribirme directamente una frase y la clasifico,");
+        System.out.println("  o usar los comandos avanzados (escribe 'ayuda').");
+        System.out.println();
+
+        for (;;) {
+            System.out.print("  Tú > ");
+            System.out.flush();
+            String linea = lector.readLine();
+            if (linea == null) return;
+
+            String texto = linea.strip();
+            if (texto.isEmpty()) continue;
+
+            // ── Respuestas conversacionales ───────────────────────────────
+            if (coincide(texto, SALUDOS)) {
+                System.out.println("  IA > ¡Hola! Cuéntame algo y te digo de qué trata.");
+                System.out.println("       Puedo reconocer: alarmas, calendario, recetas,");
+                System.out.println("       correos, música y clima.");
+                System.out.println();
+                continue;
+            }
+            if (coincide(texto, DESPEDIDAS)) {
+                System.out.println("  IA > ¡Hasta luego! Fue un gusto ayudarte.");
+                System.out.println();
+                return;
+            }
+            if (coincide(texto, AGRADECIMIENTOS)) {
+                System.out.println("  IA > ¡De nada! ¿Hay algo más que quieras clasificar?");
+                System.out.println();
+                continue;
+            }
