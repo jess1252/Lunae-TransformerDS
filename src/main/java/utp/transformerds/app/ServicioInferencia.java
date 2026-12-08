@@ -48,7 +48,8 @@ final class ServicioInferencia {
         cola.desencolar();
         return resultado;
     }
-Resultado buscar(long id) {
+
+    Resultado buscar(long id) {
         Resultado resultado = avl.buscar(id);
         if (resultado != abb.buscar(id)) {
             throw new IllegalStateException("El ABB y el AVL deben devolver el mismo resultado por ID.");
