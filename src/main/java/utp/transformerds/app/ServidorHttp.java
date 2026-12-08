@@ -109,4 +109,58 @@ public final class ServidorHttp {
             os.write(cuerpo);
         }
     }
+   // ── Helpers HTTP ─────────────────────────────────────────────────────
 
+    private static void responder(HttpExchange intercambio, int codigo,
+                                   String tipo, String cuerpo) throws IOException {
+        intercambio.getResponseHeaders().set("Content-Type", tipo + "; charset=UTF-8");
+        intercambio.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
+        intercambio.sendResponseHeaders(codigo, bytes.length);
+        try (OutputStream os = intercambio.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+
+    // ── Construcción de JSON ──────────────────────────────────────────────
+
+    private static String construirJson(Resultado resultado) {
+        String[] clases = resultado.clases();
+        double[] probs  = resultado.probabilidades();
+        String[] etiquetas = resultado.etiquetas();
+
+        // Ordenar por probabilidad descendente para mostrarlo así en la UI
+        Integer[] orden = IntStream.range(0, probs.length).boxed().toArray(Integer[]::new);
+        Arrays.sort(orden, (a, b) -> Double.compare(probs[b], probs[a]));
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        sb.append("\"texto\":\"").append(escaparJson(resultado.solicitud().texto())).append("\",");
+        sb.append("\"etiqueta\":\"").append(etiquetas.length > 0 ? escaparJson(etiquetas[0]) : "").append("\",");
+        sb.append("\"clases\":[");
+        for (int i = 0; i < orden.length; i++) {
+            int idx = orden[i];
+            sb.append(String.format(Locale.ROOT,
+                    "{\"nombre\":\"%s\",\"prob\":%.6f}",
+                    escaparJson(clases[idx]), probs[idx]));
+            if (i < orden.length - 1) sb.append(",");
+        }
+        sb.append("]}");
+        return sb.toString();
+    }
+
+    private static String arrayJson(String[] valores) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < valores.length; i++) {
+            sb.append("\"").append(escaparJson(valores[i])).append("\"");
+            if (i < valores.length - 1) sb.append(",");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private static String escaparJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("\"", "\\\"")
+                .replace("\n", "\\n").replace("\r", "\\r");
+    }
