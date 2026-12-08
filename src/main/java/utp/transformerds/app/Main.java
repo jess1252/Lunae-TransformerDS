@@ -362,3 +362,80 @@ private static void entrenar(Opciones o) throws IOException {
             }
         }
     }
+ /** Imprime un resultado de forma clara y alineada. */
+    private static void imprimirResultado(utp.transformerds.ds.Resultado resultado) {
+        ServicioInferencia.mostrar(resultado);
+    }
+
+    private static void ayuda() {
+        System.out.println("""
+                TransformerDS | UTP | Java
+                Uso: java -jar transformer-ds.jar COMANDO [--opcion valor]
+
+                demo [--ds referencia|alumno] [--epocas 14] [--salida resultados]
+                entrenar [--datos data/massive-es] [--base modelo/base.tds] [--salida resultados]
+                         [--epocas 14] [--lote 16] [--tasa 0.0015] [--semilla 42]
+                         [--modo simple|multi] [--ds referencia|alumno]
+                evaluar [--modelo resultados/modelo.tds] [--datos data/massive-es]
+                        [--salida resultados] [--ds referencia|alumno]
+                predecir --texto "pon una alarma" [--modelo resultados/modelo.tds]
+                consola [--modelo resultados/modelo.tds] [--ds referencia|alumno]
+                ventana [--modelo resultados/modelo.tds]
+                servidor [--modelo resultados/modelo.tds] [--puerto 8080]
+                verificar [--solo repo|cola|pila|abb|avl|arreglo|matriz]
+                verificar-motor
+                preparar-massive --origen es-ES.jsonl [--datos resultados/massive-es]
+                preentrenar [--corpus data/massive-es/pretrain.txt] [--base resultados/base.tds]
+                             [--epocas 8] [--semilla 2026]
+                """);
+    }
+
+    private static final class Opciones {
+        private final Map<String, String> valores = new HashMap<>();
+
+        Opciones(String[] args, String... permitidas) {
+            Set<String> permitidasSet = Set.of(permitidas);
+            for (int i = 1; i < args.length; i += 2) {
+                String bandera = args[i];
+                if (!bandera.startsWith("--") || !permitidasSet.contains(bandera.substring(2))) {
+                    throw new IllegalArgumentException("Opción desconocida para " + args[0] + ": " + bandera);
+                }
+                if (i + 1 == args.length || args[i + 1].startsWith("--")) {
+                    throw new IllegalArgumentException("Falta valor para " + bandera);
+                }
+                if (valores.putIfAbsent(bandera.substring(2), args[i + 1]) != null) {
+                    throw new IllegalArgumentException("Opción repetida: " + bandera);
+                }
+            }
+        }
+
+        String valor(String nombre, String defecto) { return valores.getOrDefault(nombre, defecto); }
+
+        String requerida(String nombre) {
+            String dato = valores.get(nombre);
+            if (dato == null || dato.isBlank()) {
+                throw new IllegalArgumentException("Falta --" + nombre);
+            }
+            return dato;
+        }
+
+        Path ruta(String nombre, String defecto) { return Path.of(valor(nombre, defecto)); }
+        int entero(String nombre, int defecto) { return Integer.parseInt(valor(nombre, Integer.toString(defecto))); }
+        long largo(String nombre, long defecto) { return Long.parseLong(valor(nombre, Long.toString(defecto))); }
+        double decimal(String nombre, double defecto) { return Double.parseDouble(valor(nombre, Double.toString(defecto))); }
+
+        Estructuras estructuras() {
+            return switch (valor("ds", "referencia")) {
+                case "referencia" -> {
+                    System.out.println("Estructuras: referencia de Java (demo).");
+                    yield new Referencia();
+                }
+                case "alumno" -> {
+                    System.out.println("Estructuras: implementaciones del equipo.");
+                    yield new Alumno();
+                }
+                default -> throw new IllegalArgumentException("--ds admite referencia o alumno.");
+            };
+        }
+    }
+}
