@@ -72,7 +72,8 @@ public final class ServidorHttp {
                         "{\"error\":\"" + escaparJson(e.getMessage()) + "\"}");
             }
         });
- // Estado del servidor
+
+        // Estado del servidor
         servidor.createContext("/estado", intercambio -> {
             String json = String.format(Locale.ROOT,
                     "{\"clases\":%s,\"puerto\":%d}",
@@ -109,7 +110,8 @@ public final class ServidorHttp {
             os.write(cuerpo);
         }
     }
-   // ── Helpers HTTP ─────────────────────────────────────────────────────
+
+    // ── Helpers HTTP ─────────────────────────────────────────────────────
 
     private static void responder(HttpExchange intercambio, int codigo,
                                    String tipo, String cuerpo) throws IOException {
@@ -164,6 +166,7 @@ public final class ServidorHttp {
         return s.replace("\\", "\\\\").replace("\"", "\\\"")
                 .replace("\n", "\\n").replace("\r", "\\r");
     }
+
     // ── HTML embebido ─────────────────────────────────────────────────────
 
     private static String htmlEmbebido() {
