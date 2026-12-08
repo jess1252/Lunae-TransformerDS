@@ -36,7 +36,7 @@ public final class Main {
         }
     }
 
-private static void ejecutar(String[] args) throws IOException {
+    private static void ejecutar(String[] args) throws IOException {
         switch (args[0]) {
             case "demo" -> demo(new Opciones(args, "ds", "salida", "epocas"));
             case "entrenar" -> entrenar(new Opciones(args, "datos", "base", "salida", "epocas",
@@ -95,7 +95,8 @@ private static void ejecutar(String[] args) throws IOException {
             default -> throw new IllegalArgumentException("Comando desconocido. Ejecuta: java -jar transformer-ds.jar ayuda");
         }
     }
-private static void entrenar(Opciones o) throws IOException {
+
+    private static void entrenar(Opciones o) throws IOException {
         Estructuras ds = o.estructuras();
         boolean multi = switch (o.valor("modo", "simple")) {
             case "simple" -> false;
@@ -138,7 +139,6 @@ private static void entrenar(Opciones o) throws IOException {
         System.out.println("Eliminación del ID 2 en ambos índices: " + servicio.eliminar(2));
         System.out.println("Estado final | " + servicio.estado());
     }
-
 
     // ── Saludos y expresiones que la consola reconoce directamente ───────
     private static final String[] SALUDOS = {
@@ -203,7 +203,8 @@ private static void entrenar(Opciones o) throws IOException {
                 System.out.println();
                 continue;
             }
-// ── Comandos de control ───────────────────────────────────────
+
+            // ── Comandos de control ───────────────────────────────────────
             String[] partes = texto.split("\\s+", 2);
             String cmd   = partes[0].toLowerCase();
             String valor = partes.length == 2 ? partes[1] : "";
@@ -362,7 +363,8 @@ private static void entrenar(Opciones o) throws IOException {
             }
         }
     }
- /** Imprime un resultado de forma clara y alineada. */
+
+    /** Imprime un resultado de forma clara y alineada. */
     private static void imprimirResultado(utp.transformerds.ds.Resultado resultado) {
         ServicioInferencia.mostrar(resultado);
     }
