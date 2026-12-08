@@ -95,4 +95,47 @@ private static void ejecutar(String[] args) throws IOException {
             default -> throw new IllegalArgumentException("Comando desconocido. Ejecuta: java -jar transformer-ds.jar ayuda");
         }
     }
+private static void entrenar(Opciones o) throws IOException {
+        Estructuras ds = o.estructuras();
+        boolean multi = switch (o.valor("modo", "simple")) {
+            case "simple" -> false;
+            case "multi" -> true;
+            default -> throw new IllegalArgumentException("--modo admite simple o multi.");
+        };
+        var config = new Ajuste.Config(o.entero("epocas", EPOCAS), o.entero("lote", 16),
+                o.decimal("tasa", 0.0015), o.largo("semilla", 42), multi);
+        Ajuste.entrenar(o.ruta("base", BASE), o.ruta("datos", DATOS), o.ruta("salida", SALIDA), config, ds);
+    }
+
+    private static void evaluar(Opciones o) throws IOException {
+        Evaluacion.ejecutar(Ajuste.cargar(o.ruta("modelo", MODELO)), o.ruta("datos", DATOS),
+                o.ruta("salida", SALIDA), o.estructuras());
+    }
+
+    private static void demo(Opciones o) throws IOException {
+        Estructuras ds = o.estructuras();
+        if (ds instanceof Alumno && !VerificarEstructuras.ejecutar("todas")) {
+            throw new IllegalStateException("Completa las estructuras que fallaron y vuelve a compilar.");
+        }
+        Path datos = Path.of(DATOS);
+        Path salida = o.ruta("salida", SALIDA);
+        var config = new Ajuste.Config(o.entero("epocas", EPOCAS), 16, 0.0015, 42, false);
+        Ajuste.entrenar(Path.of(BASE), datos, salida, config, ds);
+        var modelo = Ajuste.cargar(salida.resolve("modelo.tds"));
+        Evaluacion.ejecutar(modelo, datos, salida, ds);
+        var servicio = new ServicioInferencia(modelo, ds);
+        servicio.encolar("pon una alarma para mañana a las siete");
+        servicio.encolar("qué temperatura hará mañana en madrid");
+        servicio.encolar("pon una canción de mi lista de música");
+        System.out.println("\nCola antes de procesar | " + servicio.estado());
+        for (int i = 0; i < 3; i++) {
+            ServicioInferencia.mostrar(servicio.procesar());
+        }
+        System.out.println("\nÚltimo resultado en la pila");
+        ServicioInferencia.mostrar(servicio.ultimo());
+        System.out.println("\nBúsqueda del ID 2 por ABB y AVL");
+        ServicioInferencia.mostrar(servicio.buscar(2));
+        System.out.println("Eliminación del ID 2 en ambos índices: " + servicio.eliminar(2));
+        System.out.println("Estado final | " + servicio.estado());
+    }
 
