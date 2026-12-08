@@ -72,3 +72,41 @@ public final class ServidorHttp {
                         "{\"error\":\"" + escaparJson(e.getMessage()) + "\"}");
             }
         });
+ // Estado del servidor
+        servidor.createContext("/estado", intercambio -> {
+            String json = String.format(Locale.ROOT,
+                    "{\"clases\":%s,\"puerto\":%d}",
+                    arrayJson(modelo.clases()), puerto);
+            responder(intercambio, 200, "application/json", json);
+        });
+
+        servidor.setExecutor(null);
+        servidor.start();
+
+        System.out.println();
+        System.out.println("  ╔══════════════════════════════════════════════╗");
+        System.out.println("  ║   Servidor activo en http://localhost:" + puerto + "    ║");
+        System.out.println("  ║   Abre esa URL en tu navegador               ║");
+        System.out.println("  ║   Presiona Ctrl+C para detener               ║");
+        System.out.println("  ╚══════════════════════════════════════════════╝");
+        System.out.println();
+    }
+
+    // ── Sirve el HTML embebido ────────────────────────────────────────────
+
+    private static void servirHtml(HttpExchange intercambio) throws IOException {
+        // Busca primero web/index.html junto al JAR; si no existe usa el embebido
+        Path externo = Path.of("web", "index.html");
+        byte[] cuerpo;
+        if (Files.exists(externo)) {
+            cuerpo = Files.readAllBytes(externo);
+        } else {
+            cuerpo = htmlEmbebido().getBytes(StandardCharsets.UTF_8);
+        }
+        intercambio.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+        intercambio.sendResponseHeaders(200, cuerpo.length);
+        try (OutputStream os = intercambio.getResponseBody()) {
+            os.write(cuerpo);
+        }
+    }
+
